@@ -3,6 +3,8 @@
 # le fournisseur OIDC GitHub et le rôle que la CI assume pour déployer.
 set -euo pipefail
 REPO="${REPO:-clement-galzi/reporting-portefeuille}"
+# Format « sujet immuable » de GitHub (gh api repos/<repo>/actions/oidc/customization/sub)
+REPO_IMMUABLE="${REPO_IMMUABLE:-clement-galzi@47100370/reporting-portefeuille@1489576394}"
 NOM=reporting-portefeuille
 REGION=eu-west-3
 COMPTE=$(aws sts get-caller-identity --query Account --output text)
@@ -24,7 +26,8 @@ CONFIANCE=$(cat <<EOF
 {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"Federated": "$OIDC"},
   "Action": "sts:AssumeRoleWithWebIdentity",
   "Condition": {"StringEquals": {"token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-                                 "token.actions.githubusercontent.com:sub": "repo:$REPO:ref:refs/heads/main"}}}]}
+                                 "token.actions.githubusercontent.com:sub": ["repo:$REPO:ref:refs/heads/main",
+                                                                             "repo:$REPO_IMMUABLE:ref:refs/heads/main"]}}}]}
 EOF
 )
 DROITS=$(cat <<EOF
