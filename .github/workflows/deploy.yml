@@ -28,7 +28,7 @@ jobs:
 
   deploiement:
     needs: tests
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.AWS_ROLE_ARN != ''
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -51,13 +51,13 @@ jobs:
       - run: bash build.sh
       - uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: eu-west-3
       - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: "~1.17"
           terraform_wrapper: false
-      - run: terraform -chdir=infra init -input=false -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+      - run: terraform -chdir=infra init -input=false -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}"
       - name: terraform apply (sortie masquée, le dépôt est public)
         run: |
           terraform -chdir=infra apply -input=false -auto-approve -no-color > apply.log

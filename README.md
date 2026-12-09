@@ -36,10 +36,10 @@ Chaque push et chaque pull request lancent les tests pytest, `terraform fmt -che
 
 Mise en place, une seule fois :
 1. Avec un profil AWS administrateur, lancez `./bootstrap.sh`. Il crée le bucket d'état, le fournisseur OIDC GitHub et le rôle `github-deploiement-reporting-portefeuille`. Ce rôle ne peut être assumé que depuis la branche `main` de ce dépôt, et ses droits sont limités aux ressources `reporting-portefeuille-*`.
-2. Créez les **variables** GitHub `AWS_ROLE_ARN` et `TF_STATE_BUCKET` (affichées par le script), `MODEL_ID`, et `DOMAINE` si vous en avez un.
-3. Créez les **secrets** GitHub `DESTINATAIRES` (liste JSON, par exemple `["analyste@exemple.fr"]`) et `EMAIL_ALERTES`. Ajoutez `EXPEDITEUR` sans domaine, ou `EXPEDITEURS` avec un domaine (liste JSON, par exemple `["titres@banque-b.fr","@banque-a.fr"]`).
+2. Créez les **variables** GitHub `MODEL_ID` (par exemple `eu.anthropic.claude-haiku-5-5`), et `DOMAINE` si vous en avez un.
+3. Créez les **secrets** GitHub `AWS_ROLE_ARN` et `TF_STATE_BUCKET` (affichés par le script), `DESTINATAIRES` (liste JSON, par exemple `["analyste@exemple.fr"]`) et `EMAIL_ALERTES`. Ajoutez `EXPEDITEUR` sans domaine, ou `EXPEDITEURS` avec un domaine (liste JSON, par exemple `["titres@banque-b.fr","@banque-a.fr"]`).
 
-Tant que `AWS_ROLE_ARN` n'existe pas, le job de déploiement est simplement sauté. Le dépôt étant public, la sortie de `terraform apply` est masquée dans les logs : consultez le plan en local si besoin.
+Le dépôt étant public, la sortie de `terraform apply` est masquée dans les logs : consultez le plan en local si besoin.
 
 Dépôt manuel possible : `aws s3 cp fichier.csv s3://<bucket>/depot/manuel/`.
 
