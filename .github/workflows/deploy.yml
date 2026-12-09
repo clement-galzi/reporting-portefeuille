@@ -1,0 +1,63 @@
+name: tests et déploiement
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install XlsxWriter pytest
+      - run: python -m pytest -q
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "~1.17"
+          terraform_wrapper: false
+      - run: terraform -chdir=infra fmt -check
+      - run: terraform -chdir=infra init -backend=false -input=false && terraform -chdir=infra validate
+
+  deploiement:
+    needs: tests
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: deploiement
+      cancel-in-progress: false
+    env:
+      TF_VAR_domaine: ${{ vars.DOMAINE }}
+      TF_VAR_model_id: ${{ vars.MODEL_ID }}
+      TF_VAR_expediteurs: ${{ secrets.EXPEDITEURS }}
+      TF_VAR_destinataires: ${{ secrets.DESTINATAIRES }}
+      TF_VAR_email_alertes: ${{ secrets.EMAIL_ALERTES }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: bash build.sh
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: eu-west-3
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "~1.17"
+          terraform_wrapper: false
+      - run: terraform -chdir=infra init -input=false -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+      - name: terraform apply (sortie masquée, le dépôt est public)
+        run: |
+          terraform -chdir=infra apply -input=false -auto-approve -no-color > apply.log
+          grep '^Apply complete' apply.log

@@ -1,0 +1,8 @@
+__pycache__/
+build/
+sortie/
+infra/.terraform/
+infra/lambda.zip
+*.tfstate
+*.tfstate.*
+*.tfvars

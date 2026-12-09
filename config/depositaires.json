@@ -1,0 +1,12 @@
+{
+  "A": {
+    "separateur": ",",
+    "colonnes": {"date": "date", "identifiant": "identifiant", "classe": "classe_actif", "valeur": "valeur", "devise": "devise"},
+    "classes": {"Actions": "Actions", "Obligations": "Obligations"}
+  },
+  "B": {
+    "separateur": ";",
+    "colonnes": {"date": "as_of", "identifiant": "security_code", "classe": "asset_type", "valeur": "market_value", "devise": "currency"},
+    "classes": {"Equity": "Actions", "Bond": "Obligations"}
+  }
+}

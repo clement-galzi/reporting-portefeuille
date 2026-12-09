@@ -1,0 +1,5 @@
+mois,devise,taux_eur,source
+2026-09,EUR,1,convention
+2026-09,USD,0.90,BCE fin de mois (test)
+2026-10,EUR,1,convention
+2026-10,USD,0.92,BCE fin de mois (test)
