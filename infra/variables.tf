@@ -5,13 +5,25 @@ variable "nom" {
 }
 
 variable "domaine" {
-  description = "Sous-domaine dédié à la réception et à l'envoi (ex. reporting.assureur.fr)."
+  description = "Sous-domaine dédié à la réception et à l'envoi (ex. reporting.assureur.fr). Vide : pas de réception par mail, dépôt manuel dans depot/manuel/."
   type        = string
+  default     = ""
+}
+
+variable "expediteur" {
+  description = "Adresse d'envoi des rapports. Vide : no-reply@<domaine>. Sans domaine : une adresse que vous possédez, vérifiée par SES."
+  type        = string
+  default     = ""
+  validation {
+    condition     = var.expediteur != "" || var.domaine != ""
+    error_message = "Renseignez domaine ou expediteur."
+  }
 }
 
 variable "expediteurs" {
   description = "Liste blanche des expéditeurs dépositaires : adresses exactes ou domaines préfixés par @."
   type        = list(string)
+  default     = []
 }
 
 variable "destinataires" {

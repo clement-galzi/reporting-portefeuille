@@ -24,8 +24,10 @@ Le résultat va dans `sortie/<AAAA-MM>/` (`reporting_<mois>.xlsx`, `faits.json`)
    `aws bedrock list-inference-profiles --region eu-west-3 --query "inferenceProfileSummaries[?starts_with(inferenceProfileId,'eu.anthropic')].inferenceProfileId"`
    `aws bedrock get-inference-profile --region eu-west-3 --inference-profile-identifier <id> --query "models[].modelArn"`
 2. `./build.sh` : copie `reporting/` et installe XlsxWriter dans `build/`, que Terraform zippe.
-3. Déploiement par la CI (voir ci-dessous), ou à la main dans `infra/` : créez un `terraform.tfvars` (`domaine`, `expediteurs`, `destinataires`, `email_alertes`, `model_id`, et `bedrock_regions` si la liste diffère), puis `terraform init -backend-config="bucket=<TF_STATE_BUCKET>" && terraform apply`.
-4. Transmettez à l'IT la sortie `terraform output enregistrements_dns`. Les destinataires et l'abonné SNS doivent cliquer sur le lien de vérification reçu.
+3. Déploiement par la CI (voir ci-dessous), ou à la main dans `infra/` : créez un `terraform.tfvars` (`destinataires`, `email_alertes`, `model_id`, puis `domaine` et `expediteurs`, ou bien `expediteur`, et `bedrock_regions` si la liste diffère), puis `terraform init -backend-config="bucket=<TF_STATE_BUCKET>" && terraform apply`.
+4. Avec un domaine, transmettez à l'IT la sortie `terraform output enregistrements_dns`. Les adresses vérifiées par SES et l'abonné SNS doivent cliquer sur le lien de vérification reçu.
+
+**Sans domaine** (`domaine` vide) : aucune réception SES n'est créée. Les CSV se déposent à la main avec `aws s3 cp fichier.csv s3://<bucket>/depot/manuel/` et le traitement est identique. Les rapports partent de `expediteur`, une adresse que vous possédez, vérifiée par SES. Depuis une adresse Gmail ou Outlook, ils risquent d'arriver en spam.
 
 L'état Terraform est dans un bucket S3 dédié (`backend "s3"`, verrou `use_lockfile`), partagé par la CI et le poste local.
 
@@ -34,8 +36,8 @@ Chaque push et chaque pull request lancent les tests pytest, `terraform fmt -che
 
 Mise en place, une seule fois :
 1. Avec un profil AWS administrateur, lancez `./bootstrap.sh`. Il crée le bucket d'état, le fournisseur OIDC GitHub et le rôle `github-deploiement-reporting-portefeuille`. Ce rôle ne peut être assumé que depuis la branche `main` de ce dépôt, et ses droits sont limités aux ressources `reporting-portefeuille-*`.
-2. Créez les **variables** GitHub `AWS_ROLE_ARN` et `TF_STATE_BUCKET` (affichées par le script), puis `DOMAINE` et `MODEL_ID`.
-3. Créez les **secrets** GitHub `EXPEDITEURS`, `DESTINATAIRES` et `EMAIL_ALERTES`. Les deux premiers sont des listes JSON, par exemple `["titres@banque-b.fr","@banque-a.fr"]`.
+2. Créez les **variables** GitHub `AWS_ROLE_ARN` et `TF_STATE_BUCKET` (affichées par le script), `MODEL_ID`, et `DOMAINE` si vous en avez un.
+3. Créez les **secrets** GitHub `DESTINATAIRES` (liste JSON, par exemple `["analyste@exemple.fr"]`) et `EMAIL_ALERTES`. Ajoutez `EXPEDITEUR` sans domaine, ou `EXPEDITEURS` avec un domaine (liste JSON, par exemple `["titres@banque-b.fr","@banque-a.fr"]`).
 
 Tant que `AWS_ROLE_ARN` n'existe pas, le job de déploiement est simplement sauté. Le dépôt étant public, la sortie de `terraform apply` est masquée dans les logs : consultez le plan en local si besoin.
 

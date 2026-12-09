@@ -39,7 +39,8 @@ jobs:
     env:
       TF_VAR_domaine: ${{ vars.DOMAINE }}
       TF_VAR_model_id: ${{ vars.MODEL_ID }}
-      TF_VAR_expediteurs: ${{ secrets.EXPEDITEURS }}
+      TF_VAR_expediteur: ${{ secrets.EXPEDITEUR }}
+      TF_VAR_expediteurs: ${{ secrets.EXPEDITEURS || '[]' }}
       TF_VAR_destinataires: ${{ secrets.DESTINATAIRES }}
       TF_VAR_email_alertes: ${{ secrets.EMAIL_ALERTES }}
     steps:

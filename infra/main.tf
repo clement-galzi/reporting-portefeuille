@@ -27,8 +27,9 @@ data "aws_caller_identity" "moi" {}
 locals {
   compte      = data.aws_caller_identity.moi.account_id
   region      = "eu-west-3"
-  reception   = "reporting@${var.domaine}"
-  expediteur  = "no-reply@${var.domaine}"
+  domaine     = var.domaine != ""
+  expediteur  = var.expediteur != "" ? var.expediteur : "no-reply@${var.domaine}"
+  adresses    = toset(concat(var.destinataires, local.domaine ? [] : [local.expediteur]))
   regle_ses   = "arn:aws:ses:${local.region}:${local.compte}:receipt-rule-set/${var.nom}:receipt-rule/depot-mail"
   modele_base = trimprefix(var.model_id, "eu.")
 }
@@ -85,23 +86,26 @@ resource "aws_s3_bucket_lifecycle_configuration" "donnees" {
 }
 
 data "aws_iam_policy_document" "bucket" {
-  statement {
-    sid       = "SESDepotMail"
-    actions   = ["s3:PutObject"]
-    resources = ["${aws_s3_bucket.donnees.arn}/depot/mail/*"]
-    principals {
-      type        = "Service"
-      identifiers = ["ses.amazonaws.com"]
-    }
-    condition {
-      test     = "StringEquals"
-      variable = "aws:SourceAccount"
-      values   = [local.compte]
-    }
-    condition {
-      test     = "ArnLike"
-      variable = "aws:SourceArn"
-      values   = [local.regle_ses]
+  dynamic "statement" {
+    for_each = local.domaine ? [1] : []
+    content {
+      sid       = "SESDepotMail"
+      actions   = ["s3:PutObject"]
+      resources = ["${aws_s3_bucket.donnees.arn}/depot/mail/*"]
+      principals {
+        type        = "Service"
+        identifiers = ["ses.amazonaws.com"]
+      }
+      condition {
+        test     = "StringEquals"
+        variable = "aws:SourceAccount"
+        values   = [local.compte]
+      }
+      condition {
+        test     = "ArnLike"
+        variable = "aws:SourceArn"
+        values   = [local.regle_ses]
+      }
     }
   }
   statement {
@@ -152,26 +156,30 @@ resource "aws_s3_bucket_notification" "depot" {
 # --- SES ----------------------------------------------------------------------
 
 resource "aws_sesv2_email_identity" "domaine" {
+  count          = local.domaine ? 1 : 0
   email_identity = var.domaine
 }
 
-resource "aws_sesv2_email_identity" "destinataires" {
-  for_each       = toset(var.destinataires)
+resource "aws_sesv2_email_identity" "adresses" {
+  for_each       = local.adresses
   email_identity = each.value
 }
 
 resource "aws_ses_receipt_rule_set" "reporting" {
+  count         = local.domaine ? 1 : 0
   rule_set_name = var.nom
 }
 
 resource "aws_ses_active_receipt_rule_set" "reporting" {
-  rule_set_name = aws_ses_receipt_rule_set.reporting.rule_set_name
+  count         = local.domaine ? 1 : 0
+  rule_set_name = aws_ses_receipt_rule_set.reporting[0].rule_set_name
 }
 
 resource "aws_ses_receipt_rule" "depot_mail" {
+  count         = local.domaine ? 1 : 0
   name          = "depot-mail"
-  rule_set_name = aws_ses_receipt_rule_set.reporting.rule_set_name
-  recipients    = [local.reception]
+  rule_set_name = aws_ses_receipt_rule_set.reporting[0].rule_set_name
+  recipients    = ["reporting@${var.domaine}"]
   enabled       = true
   scan_enabled  = true
   tls_policy    = "Require"
@@ -228,8 +236,8 @@ data "aws_iam_policy_document" "lambda" {
   }
   statement {
     actions = ["ses:SendEmail"]
-    resources = concat([aws_sesv2_email_identity.domaine.arn],
-    [for i in aws_sesv2_email_identity.destinataires : i.arn])
+    resources = concat(aws_sesv2_email_identity.domaine[*].arn,
+    [for i in aws_sesv2_email_identity.adresses : i.arn])
   }
   statement {
     actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
