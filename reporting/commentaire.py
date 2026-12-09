@@ -80,7 +80,8 @@ def _nombres(clause):
         if m.group(4) and m.group(4) not in ("%", "€", "EUR"):
             continue
         yield {"valeur": Decimal(m.group(2).replace(" ", "") + "." + (m.group(3) or "0")),
-               "signe": m.group(1), "pct": m.group(4) == "%", "debut": m.start(), "texte": m.group(0).strip()}
+               "signe": m.group(1), "pct": m.group(4) == "%", "debut": m.start(), "fin": m.end(),
+               "texte": m.group(0).strip()}
 
 
 def _role(prefixe, pct):
@@ -140,11 +141,20 @@ def controler(sortie, faits):
     textes = [_norm(p) for p in phrases]
     propositions = []
     for n, phrase in enumerate(textes, 1):
+        for m in re.finditer(r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}/\d{1,2}/\d{4}\b", phrase):
+            erreurs.append(f"phrase {n} : date « {m.group(0)} » à écrire en toutes lettres (31 octobre 2026)")
         for prop in _propositions(phrase):
             propositions.append(prop)
             c = DATES.sub(lambda m: " " * len(m.group(0)), prop)
             cl = c.lower()
-            for nb in _nombres(c):
+            nombres = list(_nombres(c))
+            for i, nb in enumerate(nombres):
+                if nb["pct"] and cl[:nb["debut"]].rstrip().endswith("("):
+                    p = nombres[i - 1] if i else None
+                    if not (p and not p["pct"] and re.fullmatch(r"\s*\(", c[p["fin"]:nb["debut"]])
+                            and _role(cl[:p["debut"]], False) == "ecart"):
+                        erreurs.append(f"phrase {n} : « {nb['texte']} » entre parenthèses ne suit pas "
+                                       "directement un montant de variation")
                 cands = [a["cle_fait"] for a in par_phrase[n]
                          if _est_pct(a["cle_fait"]) == nb["pct"] and _egal(a["cle_fait"], nb["valeur"], v[a["cle_fait"]])]
                 if not cands:

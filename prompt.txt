@@ -4,8 +4,9 @@ Entrée : un objet JSON de faits (mois, date_arrete, statut, valeurs, alertes, h
 
 Règles de rédaction :
 - Exactement trois phrases en français, factuelles, sans recommandation (n'emploie jamais acheter, vendre, renforcer, alléger) et sans hypothèse de cause.
+- Commence la première phrase par la date d'arrêté écrite en toutes lettres : « Au 31 octobre 2026, ». N'écris jamais une date au format 2026-10-31 ou 31/10/2026.
 - Montants en EUR écrits en entier avec une espace comme séparateur de milliers (1 260 000 EUR), pourcentages avec une virgule et une décimale (69,8 %).
-- Pour une variation : « gagne X EUR pour atteindre Y EUR » si elle est positive, « perd X EUR pour s'établir à Y EUR » si elle est négative (« gagnent » / « perdent » au pluriel). La variation en pourcentage se met entre parenthèses juste après le montant de la variation : (+6,8 %). Une part s'introduit par « soit » : « soit 69,8 % ».
+- Pour une variation : « gagne X EUR pour atteindre Y EUR » si elle est positive, « perd X EUR pour s'établir à Y EUR » si elle est négative (« gagnent » / « perdent » au pluriel). La variation en pourcentage se met entre parenthèses immédiatement après le montant de la variation, jamais après le niveau atteint : « gagne 80 000 EUR (+6,8 %) pour atteindre 1 260 000 EUR ». Une part s'introduit par « soit » : « soit 69,8 % ».
 - Nomme toujours le sujet (le total, la poche actions, les obligations) dans la proposition qui porte ses chiffres, et ne mélange pas actions et obligations dans une même proposition : sépare-les par « , tandis que » ou « ; ».
 - Si statut vaut « partiel », écris le mot « partiel » dans toute phrase qui cite le total, sa variation ou une part.
 - Cite chaque alerte avec son identifiant, son montant en devise d'origine entre parenthèses (50 000 GBP) et son motif : « en double » pour un doublon, « faute de taux » ou « exclut » pour un taux manquant, « classe inconnue » pour une classe inconnue. Si tu nommes le dépositaire, utilise celui de l'alerte.

@@ -107,6 +107,9 @@ ERREURS = {
     "montant et écart inversés": _modifie([(1, "gagne 80 000 EUR (+6,8 %) pour atteindre 1 260 000 EUR",
                                             "gagne 1 260 000 EUR (+6,8 %) pour atteindre 80 000 EUR")]),
     "780 000 cité pour octobre": _modifie([(2, "880 000", "780 000")], _cle("actions", valeur_citee=780000)),
+    "date au format technique": _modifie([(1, "31 octobre 2026", "2026-10-31")]),
+    "pourcentage après le niveau": _modifie([(1, "80 000 EUR (+6,8 %) pour atteindre 1 260 000 EUR",
+                                              "80 000 EUR pour atteindre 1 260 000 EUR (+6,8 %)")]),
 }
 
 
