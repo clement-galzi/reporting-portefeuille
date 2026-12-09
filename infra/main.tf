@@ -235,7 +235,7 @@ data "aws_iam_policy_document" "lambda" {
     )
   }
   statement {
-    actions = ["ses:SendEmail"]
+    actions = ["ses:SendEmail", "ses:SendRawEmail"]
     resources = concat(aws_sesv2_email_identity.domaine[*].arn,
     [for i in aws_sesv2_email_identity.adresses : i.arn])
   }
