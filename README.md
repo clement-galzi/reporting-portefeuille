@@ -61,6 +61,8 @@ Moins de 1 € par mois. Les postes sont l'alarme CloudWatch (0,10 $), une dizai
 - L'empreinte d'idempotence couvre les lignes normalisées par (dépositaire, mois) et les taux des deux mois comparés.
 - `s3:ListBucket` est accordé sur le bucket : sans lui, S3 renvoie 403 au lieu de 404 pour un fichier absent.
 - La Lambda tourne en arm64 (moins chère). Il n'y a pas de `__init__.py` : `reporting/` est un paquet implicite.
+- Le modèle déployé est Amazon Ergo-1.0 (`MODEL_ID = global.amazon.ergo-1.0`), car ce compte n'a pas accès aux modèles Claude. Ergo n'a pas de profil UE : avec le profil mondial, `faits.json` (agrégats et lignes en alerte) peut être traité hors de l'UE. Pour revenir en UE, remettez un profil `eu.` : Terraform ajuste les droits IAM selon le préfixe.
+- Le timeout de la Lambda est de 180 s, et non 60 s, car un modèle à raisonnement peut répondre lentement.
 
 ## Limites connues
 - **Un seul jeu de règles de réception SES actif par région et par compte** : `apply` remplace celui qui existe peut-être déjà en eu-west-3.

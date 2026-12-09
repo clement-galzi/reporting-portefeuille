@@ -31,7 +31,8 @@ locals {
   expediteur  = var.expediteur != "" ? var.expediteur : "no-reply@${var.domaine}"
   adresses    = toset(concat(var.destinataires, local.domaine ? [] : [local.expediteur]))
   regle_ses   = "arn:aws:ses:${local.region}:${local.compte}:receipt-rule-set/${var.nom}:receipt-rule/depot-mail"
-  modele_base = trimprefix(var.model_id, "eu.")
+  modele_base = replace(var.model_id, "/^(eu|us|apac|au|jp|ca|global)[.]/", "")
+  modeles     = startswith(var.model_id, "global.") ? ["*", ""] : var.bedrock_regions
 }
 
 # --- Stockage -----------------------------------------------------------------
@@ -231,7 +232,7 @@ data "aws_iam_policy_document" "lambda" {
     actions = ["bedrock:InvokeModel"]
     resources = concat(
       ["arn:aws:bedrock:${local.region}:${local.compte}:inference-profile/${var.model_id}"],
-      [for r in var.bedrock_regions : "arn:aws:bedrock:${r}::foundation-model/${local.modele_base}"]
+      [for r in local.modeles : "arn:aws:bedrock:${r}::foundation-model/${local.modele_base}"]
     )
   }
   statement {
@@ -264,7 +265,7 @@ resource "aws_lambda_function" "reporting" {
   filename                       = data.archive_file.lambda.output_path
   source_code_hash               = data.archive_file.lambda.output_base64sha256
   memory_size                    = 256
-  timeout                        = 60
+  timeout                        = 180
   reserved_concurrent_executions = var.concurrence_reservee
   environment {
     variables = {

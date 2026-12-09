@@ -244,8 +244,8 @@ def appel_simule(prompt, messages):
 def appel_bedrock(client, model_id):
     def appel(prompt, messages):
         r = client.converse(modelId=model_id, system=[{"text": prompt}], messages=messages,
-                            inferenceConfig={"maxTokens": 2000, "temperature": 0})
-        return r["output"]["message"]["content"][0]["text"]
+                            inferenceConfig={"maxTokens": 8192})
+        return next(b["text"] for b in r["output"]["message"]["content"] if "text" in b)
     return appel
 
 

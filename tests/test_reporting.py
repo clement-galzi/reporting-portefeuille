@@ -136,6 +136,16 @@ def test_repli_apres_deux_echecs_et_modele_conforme(octobre):
     assert commentaire.controler(commentaire.modele(sept["faits"]), sept["faits"]) == []
 
 
+def test_appel_bedrock_ignore_le_raisonnement(octobre):
+    class Client:
+        def converse(self, **k):
+            return {"output": {"message": {"content": [{"reasoningContent": {"reasoningText": {"text": "..."}}},
+                                                       {"text": json.dumps(commentaire.EXEMPLE)}]}}}
+    appel = commentaire.appel_bedrock(Client(), "global.amazon.ergo-1.0")
+    com = commentaire.rediger(octobre["faits"], PROMPT, appel, "Bedrock")
+    assert com["origine"] == "Bedrock" and com["controle"] == "conforme"
+
+
 class FauxS3:
     def __init__(self):
         self.objets = {"config/depositaires.json": (RACINE / "config/depositaires.json").read_bytes(),
