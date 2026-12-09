@@ -265,7 +265,7 @@ resource "aws_lambda_function" "reporting" {
   source_code_hash               = data.archive_file.lambda.output_base64sha256
   memory_size                    = 256
   timeout                        = 60
-  reserved_concurrent_executions = 1
+  reserved_concurrent_executions = var.concurrence_reservee
   environment {
     variables = {
       BUCKET        = aws_s3_bucket.donnees.id

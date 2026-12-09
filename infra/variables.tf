@@ -58,3 +58,9 @@ variable "fenetre_relance" {
   type        = string
   default     = "1-10"
 }
+
+variable "concurrence_reservee" {
+  description = "Concurrence réservée de la Lambda (1 = traitements en série). -1 si le quota du compte est de 10."
+  type        = number
+  default     = 1
+}

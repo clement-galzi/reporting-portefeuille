@@ -64,7 +64,7 @@ Moins de 1 € par mois. Les postes sont l'alarme CloudWatch (0,10 $), une dizai
 
 ## Limites connues
 - **Un seul jeu de règles de réception SES actif par région et par compte** : `apply` remplace celui qui existe peut-être déjà en eu-west-3.
-- `reserved_concurrent_executions = 1` échoue sur un compte dont le quota de concurrence est de 10, le minimum non réservé. Dans ce cas, demandez une hausse du quota ou mettez `-1`.
+- `reserved_concurrent_executions = 1` échoue sur un compte dont le quota de concurrence est de 10, le minimum non réservé. Dans ce cas, demandez une hausse du quota ou mettez la variable GitHub `CONCURRENCE_RESERVEE` à `-1` (deux dépôts simultanés pourraient alors produire un rapport en double).
 - Bac à sable SES : envoi uniquement vers des adresses vérifiées, 200 mails par jour.
 - Les taux ne se mettent à jour que par `terraform apply` après modification de `config/taux.csv`. Le rapport est régénéré au dépôt suivant d'un fichier.
 - CSV en UTF-8 ou Latin-1, dates `AAAA-MM-JJ` ou `JJ/MM/AAAA`, virgule ou point décimal. Une ligne en double n'est détectée qu'au sein d'un même fichier.
