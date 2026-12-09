@@ -119,7 +119,7 @@ def traiter(s3, ses, bedrock, env, mois, config, taux, prompt):
     envoyer(ses, env, sujet, corps, (nom, buf.getvalue()))
     s3.put_object(Bucket=bucket, Key=f"sortie/{mois}/etat.json",
                   Body=json.dumps({"version": version, "empreintes": empreintes}).encode())
-    _journal(rapport=mois, version=version, statut=statut, controle=com["controle"])
+    _journal(rapport=mois, version=version, statut=statut, controle=com["controle"], erreurs_llm=com["erreurs"])
     return version
 
 
